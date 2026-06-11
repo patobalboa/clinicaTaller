@@ -1,0 +1,60 @@
+-- Crear base de datos
+CREATE DATABASE clinica_medica;
+GO
+
+USE clinica_medica;
+GO
+
+--- Tabla de Pacientes
+CREATE TABLE pacientes (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    apellido VARCHAR(255) NOT NULL,
+    fecha_nacimiento DATE,
+    telefono VARCHAR(20),
+    email VARCHAR(255) UNIQUE,
+    direccion VARCHAR(255),
+    foto VARCHAR(255)
+);
+GO
+
+CREATE TABLE medicos (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    nombre VARCHAR(255) NOT NULL,
+    apellido VARCHAR(255) NOT NULL,
+    especialidad VARCHAR(255) NOT NULL,
+    telefono VARCHAR(20),
+    email VARCHAR(255) UNIQUE
+);
+GO
+
+CREATE TABLE especialidad (
+
+id INT IDENTITY PRIMARY KEY,
+descripcion VARCHAR(255) NOT NULL
+)
+GO
+
+CREATE TABLE citas (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    paciente_id INT,
+    medico_id INT,
+    especialidad_id INT,
+    fecha_hora DATETIME NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'programada',
+    FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
+    FOREIGN KEY (medico_id) REFERENCES medicos(id),
+    FOREIGN KEY (especialidad_id) REFERENCES especialidad(id)
+)
+GO
+
+CREATE TABLE tratamientos (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    cita_id INT,
+    notas TEXT,
+    fecha_registro DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (cita_id) REFERENCES citas(id)
+);
+GO
+
+
