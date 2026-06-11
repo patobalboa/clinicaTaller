@@ -121,7 +121,7 @@ las tablas y crea:
 ### Opcion A: autenticacion de Windows
 
 ```powershell
-Scaffold-DbContext "Server=.\SQLEXPRESS;Initial Catalog=tiendadb;Trusted_Connection=True;Encrypt=False;" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -Force
+Scaffold-DbContext "Server=.\SQLEXPRESS;Initial Catalog=NOMBRE_BD;Trusted_Connection=True;Encrypt=False;" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -Force
 ```
 
 `Trusted_Connection=True` indica que SQL Server utilizara la cuenta de Windows
@@ -130,7 +130,7 @@ del estudiante. No se escriben usuario ni contrasena en la cadena.
 ### Opcion B: usuario y contrasena de SQL Server
 
 ```powershell
-Scaffold-DbContext "Server=.\SQLEXPRESS;Initial Catalog=tiendadb;User Id=sa;Password=SU_CONTRASENA;Trusted_Connection=False;Encrypt=True;TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -Force
+Scaffold-DbContext "Server=.\SQLEXPRESS;Initial Catalog=NOMBRE_BD;User Id=sa;Password=SU_CONTRASENA;Trusted_Connection=False;Encrypt=True;TrustServerCertificate=True;" Microsoft.EntityFrameworkCore.SqlServer -OutputDir Models -Force
 ```
 
 En esta opcion se usa `Trusted_Connection=False`, porque la autenticacion se
@@ -138,7 +138,7 @@ realiza con `User Id` y `Password`.
 
 ### Correcciones importantes al ejemplo de clases
 
-- La instancia habitual es `.\SQLEXPRESS`, no `.\SQLXPRESS`.
+- La instancia habitual es `.\SQLEXPRESS` o `localhost\SQLEXPRESS`
 - El comando correcto es `Scaffold-DbContext`, con guion.
 - El parametro correcto es `-OutputDir Models`.
 - `Encrypt=Fase` es un error; debe ser `Encrypt=False`.
@@ -173,7 +173,7 @@ la configuracion, se agrega en `appsettings.json`:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=.\\SQLEXPRESS;Initial Catalog=tiendadb;Trusted_Connection=True;Encrypt=False;"
+    "DefaultConnection": "Server=.\\SQLEXPRESS;Initial Catalog=NOMBRE_BD;Trusted_Connection=True;Encrypt=False;"
   }
 }
 ```
@@ -196,17 +196,12 @@ builder.Services.AddDbContext<TiendabdContext>(opciones =>
         builder.Configuration.GetConnectionString("DefaultConnection")));
 ```
 
-El texto `DefaultConnection` debe ser exactamente igual en ambos archivos.
-`DefaultConection`, con una sola `n`, seria un nombre diferente y provocaria
-que la aplicacion no encontrara la cadena.
 
-> Para un proyecto real, las contrasenas deben almacenarse con Secret Manager
-> o variables de entorno, no dentro del repositorio.
+
 
 Documentacion:
 
 - [Cadenas de conexion en ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/configuration/)
-- [Secret Manager](https://learn.microsoft.com/aspnet/core/security/app-secrets)
 - [Inyeccion de dependencias](https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection)
 
 ---
@@ -620,10 +615,6 @@ public async Task<IActionResult> ExportarPdf()
 }
 ```
 
-Antes de usar QuestPDF se deben revisar sus condiciones de licencia y escoger
-la opcion que corresponda a la organizacion o al proyecto.
-
 Documentacion:
 
 - [Primeros pasos con QuestPDF](https://www.questpdf.com/quick-start.html)
-- [Licencia de QuestPDF](https://www.questpdf.com/license/)
