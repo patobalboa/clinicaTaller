@@ -1,37 +1,48 @@
-@model IEnumerable<clinicaApp3.Models.Paciente>
+﻿@model IEnumerable<clinicaApp3.Models.Paciente>
 
 @{
     ViewData["Title"] = "Pacientes";
+    @* ViewBag: datos extras enviados desde el controlador.
+       El controlador los llena asi:
+         ViewBag.PaginaActual = pagina;
+         ViewBag.TotalPaginas = totalPaginas;
+         ViewBag.TotalRegistros = totalRegistros;
+    *@
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int totalPaginas = ViewBag.TotalPaginas ?? 1;
+    int totalRegistros = ViewBag.TotalRegistros ?? 0;
 }
 
 <h1>Pacientes</h1>
+<p class="text-muted">Total registrados: <strong>@totalRegistros</strong></p>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Crear nuevo paciente</a>
-</p>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    @* Boton para crear nuevo paciente *@
+    <a asp-action="Create" class="btn btn-primary">
+        &#43; Crear nuevo paciente
+    </a>
 
-<table class="table table-bordered table-striped">
-    <thead>
+    @* Botones de exportacion: llaman a ExportarExcel y ExportarPDF del controlador *@
+    <div class="btn-group">
+        <a asp-action="ExportarExcel" class="btn btn-success">
+            &#128202; Exportar Excel
+        </a>
+        <a asp-action="ExportarPDF" class="btn btn-danger">
+            &#128196; Exportar PDF
+        </a>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped table-hover">
+    <thead class="table-dark">
         <tr>
             <th>Foto</th>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Apellido)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FechaNacimiento)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Telefono)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Email)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Direccion)
-            </th>
+            <th>@Html.DisplayNameFor(model => model.Nombre)</th>
+            <th>@Html.DisplayNameFor(model => model.Apellido)</th>
+            <th>@Html.DisplayNameFor(model => model.FechaNacimiento)</th>
+            <th>@Html.DisplayNameFor(model => model.Telefono)</th>
+            <th>@Html.DisplayNameFor(model => model.Email)</th>
+            <th>@Html.DisplayNameFor(model => model.Direccion)</th>
             <th>Acciones</th>
         </tr>
     </thead>
@@ -40,49 +51,72 @@
         @foreach (var item in Model)
         {
             <tr>
-                <td>
+                <td class="text-center">
                     @if (!string.IsNullOrEmpty(item.Foto))
                     {
                         <img src="@item.Foto"
-                             alt="Foto paciente"
-                             style="width:60px; height:60px; object-fit:cover; border-radius:50%;" />
+                             alt="Foto de @item.Nombre"
+                             style="width:55px; height:55px; object-fit:cover; border-radius:50%; border:2px solid #dee2e6;" />
                     }
                     else
                     {
-                        <span class="text-muted">Sin foto</span>
+                        <span class="badge bg-secondary">Sin foto</span>
                     }
                 </td>
-
+                <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                <td>@Html.DisplayFor(modelItem => item.Apellido)</td>
+                <td>@Html.DisplayFor(modelItem => item.FechaNacimiento)</td>
+                <td>@Html.DisplayFor(modelItem => item.Telefono)</td>
+                <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                <td>@Html.DisplayFor(modelItem => item.Direccion)</td>
                 <td>
-                    @Html.DisplayFor(modelItem => item.Nombre)
-                </td>
-
-                <td>
-                    @Html.DisplayFor(modelItem => item.Apellido)
-                </td>
-
-                <td>
-                    @Html.DisplayFor(modelItem => item.FechaNacimiento)
-                </td>
-
-                <td>
-                    @Html.DisplayFor(modelItem => item.Telefono)
-                </td>
-
-                <td>
-                    @Html.DisplayFor(modelItem => item.Email)
-                </td>
-
-                <td>
-                    @Html.DisplayFor(modelItem => item.Direccion)
-                </td>
-
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
+                    <a asp-action="Edit"    asp-route-id="@item.Id" class="btn btn-sm btn-warning">Editar</a>
                     <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Detalles</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Eliminar</a>
+                    <a asp-action="Delete"  asp-route-id="@item.Id" class="btn btn-sm btn-danger">Eliminar</a>
                 </td>
             </tr>
         }
     </tbody>
 </table>
+
+@*
+    PAGINACION CON SKIP/TAKE
+    ========================
+    Mostramos botones Anterior / Siguiente y los numeros de pagina.
+    asp-route-pagina: pasa el numero de pagina como parametro de la URL.
+    Ejemplo: /Pacientes?pagina=3
+*@
+@if (totalPaginas > 1)
+{
+    <nav aria-label="Paginacion de pacientes">
+        <ul class="pagination justify-content-center">
+
+            @* Boton Anterior: deshabilitado si estamos en la primera pagina *@
+            <li class="page-item @(paginaActual == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual - 1)">
+                    &larr; Anterior
+                </a>
+            </li>
+
+            @* Numeros de pagina *@
+            @for (int i = 1; i <= totalPaginas; i++)
+            {
+                <li class="page-item @(i == paginaActual ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-pagina="@i">@i</a>
+                </li>
+            }
+
+            @* Boton Siguiente: deshabilitado si estamos en la ultima pagina *@
+            <li class="page-item @(paginaActual == totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-route-pagina="@(paginaActual + 1)">
+                    Siguiente &rarr;
+                </a>
+            </li>
+
+        </ul>
+    </nav>
+
+    <p class="text-center text-muted small">
+        Pagina @paginaActual de @totalPaginas
+    </p>
+}
